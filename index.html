@@ -301,14 +301,20 @@ function setSort(key) {
 }
 
  
-function updateStatistics() {
-  // Jumlah tamu yang sudah mengisi RSVP
-  const sudahRsvp = wishes.filter(row =>
-    row.attendance !== null &&
-    String(row.attendance).trim() !== ""
-  ).length;
 
-  // Total jumlah orang yang menyatakan hadir
+function updateStatistics() {
+  // Sudah RSVP jika message tidak kosong/spasi
+  // dan created_at berbeda dari updated_at
+  const sudahRsvp = wishes.filter(row => {
+    const messageTerisi = String(row.message || "").trim() !== "";
+
+    const tanggalBerbeda =
+      row.created_at !== row.updated_at;
+
+    return messageTerisi && tanggalBerbeda;
+  }).length;
+
+  // Total orang yang menyatakan hadir
   const totalHadir = wishes
     .filter(row =>
       String(row.attendance || "").trim().toLowerCase() === "hadir"
@@ -323,7 +329,6 @@ function updateStatistics() {
   document.getElementById("totalRsvp").textContent =
     sudahRsvp.toLocaleString("id-ID");
 }
-
 
 // TAMPILKAN DATA
 function render() {
