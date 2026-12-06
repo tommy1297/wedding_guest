@@ -327,6 +327,7 @@ function updateStatistics() {
 
 // TAMPILKAN DATA
 function render() {
+ updateStatistics();
   const term = searchEl.value
     .trim()
     .toLocaleLowerCase("id");
