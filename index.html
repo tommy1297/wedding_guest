@@ -300,6 +300,31 @@ function setSort(key) {
   render();
 }
 
+ 
+function updateStatistics() {
+  // Jumlah tamu yang sudah mengisi RSVP
+  const sudahRsvp = wishes.filter(row =>
+    row.attendance !== null &&
+    String(row.attendance).trim() !== ""
+  ).length;
+
+  // Total jumlah orang yang menyatakan hadir
+  const totalHadir = wishes
+    .filter(row =>
+      String(row.attendance || "").trim().toLowerCase() === "hadir"
+    )
+    .reduce((total, row) => {
+      return total + (Number(row.guest_count) || 0);
+    }, 0);
+
+  document.getElementById("totalHadir").textContent =
+    totalHadir.toLocaleString("id-ID");
+
+  document.getElementById("totalRsvp").textContent =
+    sudahRsvp.toLocaleString("id-ID");
+}
+
+
 // TAMPILKAN DATA
 function render() {
   const term = searchEl.value
