@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="id">
 <head>
@@ -5,91 +6,147 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin Wedding Wishes</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:18px;background:#f6f6f6;color:#292929;font-family:Arial,sans-serif}
-main{max-width:1200px;margin:auto}
+main{max-width:1250px;margin:auto}
 h1{font-size:24px;margin:0 0 6px}
 .hint{color:#666;font-size:14px;margin:0 0 16px}
-.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
-input{flex:1;min-width:210px;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+input,select{padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px;background:#fff;min-width:0}
+#search{flex:1;min-width:210px}
+.sort-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.sort-tools label{font-size:14px;color:#555}
+#sortBy{min-width:190px}
 button{border:0;border-radius:7px;padding:10px 12px;font-weight:bold;cursor:pointer;font-size:14px}
-.reload{background:#333;color:white}.copy{background:#e9e9e9;color:#222}.send{background:#167d48;color:white}
+.reload{background:#333;color:white}
+.copy{background:#e9e9e9;color:#222}
+.send{background:#167d48;color:white}
+.sort-direction{background:#e5e5e5;color:#222}
 #status{font-size:14px;color:#555;margin:10px 0 14px}
 .table-wrap{background:white;border:1px solid #ddd;border-radius:9px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:850px}
+table{width:100%;border-collapse:collapse;min-width:900px}
 th,td{padding:11px 12px;border-bottom:1px solid #eee;text-align:left;vertical-align:top;font-size:14px}
-th{background:#eee;position:sticky;top:0;z-index:1}
+th{background:#eee;position:sticky;top:0;z-index:1;white-space:nowrap}
+th button{background:transparent;padding:2px 0;color:#222;text-align:left;font:inherit}
+th button:hover{text-decoration:underline}
+th button .arrow{color:#777;margin-left:4px}
 td.message{min-width:200px;white-space:pre-wrap;overflow-wrap:anywhere}
-td.actions{min-width:165px}td.actions button{margin:0 5px 5px 0}
+td.actions{min-width:165px}
+td.actions button{margin:0 5px 5px 0}
 .empty{text-align:center;color:#777;padding:24px}
 
-/* Tampilan HP: data berubah menjadi kartu agar tidak perlu scroll mendatar */
+/* Tampilan HP */
 @media(max-width:650px){
-  body{padding:12px}
-  h1{font-size:21px}
-  .hint{line-height:1.45}
-  .toolbar{display:grid;grid-template-columns:1fr auto}
-  input{min-width:0;width:100%;font-size:16px}
-  .table-wrap{overflow:visible;border:0;background:transparent}
-  table{min-width:0;width:100%;display:block}
-  thead{display:none}
-  tbody{display:grid;gap:12px}
-  tbody tr{display:block;background:#fff;border:1px solid #e2e2e2;border-radius:10px;padding:8px 12px;box-shadow:0 1px 3px #0000000a}
-  tbody td{display:grid;grid-template-columns:105px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid #eee;font-size:14px;overflow-wrap:anywhere}
-  tbody td::before{font-weight:bold;color:#666}
-  tbody td:nth-child(1)::before{content:"Nama"}
-  tbody td:nth-child(2)::before{content:"Kehadiran"}
-  tbody td:nth-child(3)::before{content:"Jumlah tamu"}
-  tbody td:nth-child(4)::before{content:"Ucapan"}
-  tbody td:nth-child(5)::before{content:"Dibuat"}
-  tbody td:nth-child(6)::before{content:"Diperbarui"}
-  tbody td:nth-child(7)::before{content:"WhatsApp"}
-  tbody td.message{min-width:0;white-space:pre-wrap}
-  tbody td.actions{min-width:0;display:flex;flex-wrap:wrap;gap:7px;border-bottom:0;padding-top:12px}
-  tbody td.actions::before{content:"Aksi";align-self:center}
-  td.actions button{margin:0;min-height:40px}
-  .empty{display:block!important;text-align:center}
-  .empty::before{display:none}
+ body{padding:12px}
+ h1{font-size:21px}
+ .hint{line-height:1.45}
+ .toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #search{width:100%;min-width:0}
+ .sort-tools{display:grid;grid-template-columns:1fr auto;gap:7px}
+ .sort-tools label{grid-column:1/-1}
+ #sortBy{width:100%;min-width:0}
+ .table-wrap{overflow:visible;border:0;background:transparent}
+ table{min-width:0;width:100%;display:block}
+ thead{display:none}
+ tbody{display:grid;gap:12px}
+ tbody tr{display:block;background:#fff;border:1px solid #e2e2e2;border-radius:10px;padding:8px 12px;box-shadow:0 1px 3px #0000000a}
+ tbody td{display:grid;grid-template-columns:105px minmax(0,1fr);gap:8px;padding:9px 0;border-bottom:1px solid #eee;font-size:14px;overflow-wrap:anywhere}
+ tbody td::before{font-weight:bold;color:#666}
+ tbody td:nth-child(1)::before{content:"Nama"}
+ tbody td:nth-child(2)::before{content:"Kehadiran"}
+ tbody td:nth-child(3)::before{content:"Jumlah tamu"}
+ tbody td:nth-child(4)::before{content:"Ucapan"}
+ tbody td:nth-child(5)::before{content:"Dibuat"}
+ tbody td:nth-child(6)::before{content:"Diperbarui"}
+ tbody td:nth-child(7)::before{content:"Aksi"}
+ tbody td.message{min-width:0;white-space:pre-wrap}
+ tbody td.actions{min-width:0;display:flex;flex-wrap:wrap;gap:7px;border-bottom:0;padding-top:12px}
+ tbody td.actions::before{content:"Aksi";align-self:center}
+ td.actions button{margin:0;min-height:40px}
+ .empty{display:block!important;text-align:center}
+ .empty::before{display:none}
 }
 @media(max-width:380px){
-  body{padding:9px}
-  tbody td{grid-template-columns:88px minmax(0,1fr);font-size:13px}
-  .toolbar{grid-template-columns:1fr}
-  .reload{width:100%}
+ body{padding:9px}
+ tbody td{grid-template-columns:88px minmax(0,1fr);font-size:13px}
+ .toolbar{grid-template-columns:1fr}
+ .reload{width:100%}
 }
 </style>
 </head>
+
 <body>
 <main>
+
 <h1>Admin Wedding Wishes</h1>
-<p class="hint">Cari nama tamu, lihat ucapan, lalu salin atau kirim pesan WhatsApp.</p>
+<p class="hint">Cari nama tamu, urutkan kolom, lalu salin atau kirim pesan WhatsApp.</p>
+
 <div class="toolbar">
-<input id="search" type="search" placeholder="Cari nama tamu..." autocomplete="off">
-<button class="reload" id="reload">Muat ulang</button>
+  <input id="search" type="search" placeholder="Cari nama tamu..." autocomplete="off">
+  <button class="reload" id="reload">Muat ulang</button>
 </div>
+
+<div class="sort-tools">
+  <label for="sortBy">Urutkan berdasarkan:</label>
+  <select id="sortBy">
+    <option value="guest_name">Nama</option>
+    <option value="attendance">Kehadiran</option>
+    <option value="guest_count">Jumlah tamu</option>
+    <option value="message">Ucapan</option>
+    <option value="created_at">Dibuat</option>
+    <option value="updated_at">Diperbarui</option>
+  </select>
+  <button id="sortDirection" class="sort-direction" type="button">A → Z / Lama → Baru</button>
+</div>
+
 <div id="status">Menghubungkan ke Supabase...</div>
+
 <div class="table-wrap">
 <table>
-<thead><tr><th>Nama</th><th>Kehadiran</th><th>Jumlah tamu</th><th>Ucapan</th><th>Dibuat</th><th>Diperbarui</th><th>Pesan WhatsApp</th></tr></thead>
-<tbody id="rows"><tr><td class="empty" colspan="7">Memuat data...</td></tr></tbody>
+<thead>
+<tr>
+  <th><button data-sort="guest_name">Nama <span class="arrow"></span></button></th>
+  <th><button data-sort="attendance">Kehadiran <span class="arrow"></span></button></th>
+  <th><button data-sort="guest_count">Jumlah tamu <span class="arrow"></span></button></th>
+  <th><button data-sort="message">Ucapan <span class="arrow"></span></button></th>
+  <th><button data-sort="created_at">Dibuat <span class="arrow"></span></button></th>
+  <th><button data-sort="updated_at">Diperbarui <span class="arrow"></span></button></th>
+  <th>Pesan WhatsApp</th>
+</tr>
+</thead>
+<tbody id="rows">
+<tr><td class="empty" colspan="7">Memuat data...</td></tr>
+</tbody>
 </table>
 </div>
+
 </main>
+
 <script>
-  // Isi dengan URL dan publishable/anon key dari project Supabase kamu.
+// KONFIGURASI SUPABASE
   const SUPABASE_URL = "https://pztwbekzaturtnzjxsct.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2jGwL2iKP0_GomDix_HCEw_zmfYsZQM";
 
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  const rowsEl = document.getElementById("rows");
-  const statusEl = document.getElementById("status");
-  const searchEl = document.getElementById("search");
-  let wishes = [];
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 
-  function whatsappMessage(row) {
-    // guest_key hanya dipakai untuk tautan personal; tidak ditampilkan sebagai kolom.
-    return `Halo *${row.guest_name || ""}*! 👋
+const rowsEl = document.getElementById("rows");
+const statusEl = document.getElementById("status");
+const searchEl = document.getElementById("search");
+const sortByEl = document.getElementById("sortBy");
+const sortDirectionEl = document.getElementById("sortDirection");
+
+let wishes = [];
+let sortKey = "guest_name";
+let sortAscending = true;
+
+// FORMAT PESAN WHATSAPP
+function whatsappMessage(row) {
+  return `Halo *${row.guest_name || ""}*! 👋
 
 Dengan penuh sukacita, kami ingin mengundang Anda untuk hadir dan menjadi bagian dari hari bahagia kami.
 
@@ -108,80 +165,259 @@ Terima kasih atas perhatian dan doa baiknya. ❤️
 
 Salam,
 *Tommy & Wini*`;
+}
+
+function display(value) {
+  return value === null || value === undefined || value === ""
+    ? "—"
+    : String(value);
+}
+
+function dateText(value) {
+  if (!value) return "—";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? display(value)
+    : d.toLocaleString("id-ID");
+}
+
+function cell(tr, value, cls) {
+  const td = document.createElement("td");
+  if (cls) td.className = cls;
+  td.textContent = display(value);
+  tr.appendChild(td);
+  return td;
+}
+
+// FUNGSI PEMBANDING UNTUK SORTING
+function compareValues(a, b, key) {
+  const av = a[key];
+  const bv = b[key];
+
+  if (av == null && bv == null) return 0;
+  if (av == null) return 1;
+  if (bv == null) return -1;
+
+  if (key === "guest_count") {
+    const an = Number(av);
+    const bn = Number(bv);
+
+    if (Number.isFinite(an) && Number.isFinite(bn)) {
+      return an - bn;
+    }
   }
 
-  function display(value) {
-    return value === null || value === undefined || value === "" ? "—" : String(value);
+  if (key === "created_at" || key === "updated_at") {
+    const at = new Date(av).getTime();
+    const bt = new Date(bv).getTime();
+
+    if (Number.isFinite(at) && Number.isFinite(bt)) {
+      return at - bt;
+    }
   }
-  function dateText(value) {
-    if (!value) return "—";
-    const d = new Date(value);
-    return Number.isNaN(d.getTime()) ? display(value) : d.toLocaleString("id-ID");
+
+  return String(av).localeCompare(
+    String(bv),
+    "id",
+    {numeric:true, sensitivity:"base"}
+  );
+}
+
+// INDIKATOR SORTING
+function updateSortIndicators() {
+  document.querySelectorAll("th button[data-sort]").forEach(btn => {
+    const arrow = btn.querySelector(".arrow");
+
+    arrow.textContent = btn.dataset.sort === sortKey
+      ? (sortAscending ? "▲" : "▼")
+      : "↕";
+  });
+
+  sortByEl.value = sortKey;
+
+  sortDirectionEl.textContent = sortAscending
+    ? "A → Z / Lama → Baru"
+    : "Z → A / Baru → Lama";
+}
+
+// KLIK JUDUL KOLOM
+function setSort(key) {
+  if (sortKey === key) {
+    sortAscending = !sortAscending;
+  } else {
+    sortKey = key;
+    sortAscending = true;
   }
-  function cell(tr, value, cls) {
+
+  updateSortIndicators();
+  render();
+}
+
+// TAMPILKAN DATA
+function render() {
+  const term = searchEl.value
+    .trim()
+    .toLocaleLowerCase("id");
+
+  const filtered = wishes
+    .filter(r =>
+      String(r.guest_name || "")
+        .toLocaleLowerCase("id")
+        .includes(term)
+    )
+    .slice()
+    .sort((a,b) =>
+      compareValues(a,b,sortKey) *
+      (sortAscending ? 1 : -1)
+    );
+
+  rowsEl.replaceChildren();
+
+  if (!filtered.length) {
+    const tr = document.createElement("tr");
     const td = document.createElement("td");
-    if (cls) td.className = cls;
-    td.textContent = display(value);
+
+    td.colSpan = 7;
+    td.className = "empty";
+    td.textContent = "Data tidak ditemukan.";
+
     tr.appendChild(td);
-    return td;
-  }
-  function render() {
-    const term = searchEl.value.trim().toLocaleLowerCase("id");
-    const filtered = wishes.filter(r => String(r.guest_name || "").toLocaleLowerCase("id").includes(term));
-    rowsEl.replaceChildren();
-    if (!filtered.length) {
-      const tr = document.createElement("tr"), td = document.createElement("td");
-      td.colSpan = 7; td.className = "empty"; td.textContent = "Data tidak ditemukan.";
-      tr.appendChild(td); rowsEl.appendChild(tr);
-    } else filtered.forEach(row => {
+    rowsEl.appendChild(tr);
+  } else {
+    filtered.forEach(row => {
       const tr = document.createElement("tr");
-      cell(tr,row.guest_name); cell(tr,row.attendance); cell(tr,row.guest_count);
-      cell(tr,row.message,"message"); cell(tr,dateText(row.created_at)); cell(tr,dateText(row.updated_at));
-      const actions = document.createElement("td"); actions.className = "actions";
-      const copy = document.createElement("button"); copy.className = "copy"; copy.textContent = "Copy pesan";
+
+      cell(tr,row.guest_name);
+      cell(tr,row.attendance);
+      cell(tr,row.guest_count);
+      cell(tr,row.message,"message");
+      cell(tr,dateText(row.created_at));
+      cell(tr,dateText(row.updated_at));
+
+      const actions = document.createElement("td");
+      actions.className = "actions";
+
+      // TOMBOL COPY
+      const copy = document.createElement("button");
+      copy.className = "copy";
+      copy.textContent = "Copy pesan";
+
       copy.addEventListener("click", async () => {
         try {
-          await navigator.clipboard.writeText(whatsappMessage(row));
+          await navigator.clipboard.writeText(
+            whatsappMessage(row)
+          );
+
           copy.textContent = "Tersalin ✓";
-          setTimeout(() => copy.textContent = "Copy pesan", 1400);
-        } catch { alert("Gagal menyalin. Coba gunakan browser yang mengizinkan akses clipboard."); }
+
+          setTimeout(() => {
+            copy.textContent = "Copy pesan";
+          }, 1400);
+
+        } catch {
+          alert("Gagal menyalin. Coba gunakan browser yang mengizinkan akses clipboard.");
+        }
       });
-      const send = document.createElement("button"); send.className = "send"; send.textContent = "Kirim WA";
+
+      // TOMBOL KIRIM WHATSAPP
+      const send = document.createElement("button");
+      send.className = "send";
+      send.textContent = "Kirim WA";
+
       send.addEventListener("click", () => {
-        window.open("https://wa.me/?text=" + encodeURIComponent(whatsappMessage(row)), "_blank", "noopener");
+        window.open(
+          "https://wa.me/?text=" +
+          encodeURIComponent(whatsappMessage(row)),
+          "_blank",
+          "noopener"
+        );
       });
-      actions.append(copy,send); tr.appendChild(actions); rowsEl.appendChild(tr);
+
+      actions.append(copy,send);
+      tr.appendChild(actions);
+      rowsEl.appendChild(tr);
     });
-    statusEl.textContent = `${filtered.length} dari ${wishes.length} data`;
   }
 
-  async function loadWishes() {
-    statusEl.textContent = "Memuat data dari Supabase...";
-    rowsEl.innerHTML = '<tr><td class="empty" colspan="7">Memuat data...</td></tr>';
-    const { data, error } = await db
-      .from("wedding_wishes")
-      .select("guest_name, guest_key, attendance, guest_count, message, created_at, updated_at")
-      .order("updated_at", { ascending: false });
+  statusEl.textContent =
+    `${filtered.length} dari ${wishes.length} data`;
 
-    if (error) {
-      console.error(error); wishes = [];
-      statusEl.textContent = "Gagal memuat data: " + error.message;
-      rowsEl.innerHTML = '<tr><td class="empty" colspan="7">Periksa konfigurasi Supabase dan aturan RLS.</td></tr>';
-      return;
-    }
-    wishes = data || [];
-    render();
+  updateSortIndicators();
+}
+
+// AMBIL DATA DARI SUPABASE
+async function loadWishes() {
+  statusEl.textContent = "Memuat data dari Supabase...";
+
+  rowsEl.innerHTML =
+    '<tr><td class="empty" colspan="7">Memuat data...</td></tr>';
+
+  const { data, error } = await db
+    .from("wedding_wishes")
+    .select("guest_name, guest_key, attendance, guest_count, message, created_at, updated_at")
+    .order("guest_name", { ascending: true });
+
+  if (error) {
+    console.error(error);
+    wishes = [];
+
+    statusEl.textContent =
+      "Gagal memuat data: " + error.message;
+
+    rowsEl.innerHTML =
+      '<tr><td class="empty" colspan="7">Periksa konfigurasi Supabase dan aturan RLS.</td></tr>';
+
+    return;
   }
 
-  searchEl.addEventListener("input", render);
-  document.getElementById("reload").addEventListener("click", loadWishes);
+  wishes = data || [];
+  render();
+}
 
-  if (SUPABASE_URL === "ISI_SUPABASE_URL" || SUPABASE_PUBLISHABLE_KEY === "ISI_SUPABASE_PUBLISHABLE_KEY") {
-    statusEl.textContent = "Isi SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY di bagian script terlebih dahulu.";
-    rowsEl.innerHTML = '<tr><td class="empty" colspan="7">Menunggu konfigurasi Supabase.</td></tr>';
-  } else loadWishes();
+// EVENT PENCARIAN
+searchEl.addEventListener("input", render);
+
+// EVENT MUAT ULANG
+document.getElementById("reload")
+  .addEventListener("click", loadWishes);
+
+// EVENT DROPDOWN SORTING
+sortByEl.addEventListener("change", () => {
+  sortKey = sortByEl.value;
+  sortAscending = true;
+  render();
+});
+
+// EVENT BALIK URUTAN
+sortDirectionEl.addEventListener("click", () => {
+  sortAscending = !sortAscending;
+  render();
+});
+
+// EVENT KLIK JUDUL KOLOM
+document.querySelectorAll("th button[data-sort]")
+  .forEach(btn => {
+    btn.addEventListener("click", () => {
+      setSort(btn.dataset.sort);
+    });
+  });
+
+// CEK KONFIGURASI DAN MULAI
+if (
+  SUPABASE_URL === "ISI_SUPABASE_URL" ||
+  SUPABASE_PUBLISHABLE_KEY === "ISI_SUPABASE_PUBLISHABLE_KEY"
+) {
+  statusEl.textContent =
+    "Isi SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY terlebih dahulu.";
+
+  rowsEl.innerHTML =
+    '<tr><td class="empty" colspan="7">Menunggu konfigurasi Supabase.</td></tr>';
+
+} else {
+  updateSortIndicators();
+  loadWishes();
+}
 </script>
+
 </body>
 </html>
-
-<!-- trigger GitHub Pages deployment -->
