@@ -21,6 +21,7 @@ input,select{padding:12px;border:1px solid #ccc;border-radius:8px;font-size:16px
 button{border:0;border-radius:7px;padding:10px 12px;font-weight:bold;cursor:pointer;font-size:14px}
 .reload{background:#333;color:white}
 .copy{background:#e9e9e9;color:#222}
+.copy-link{background:#dce8ff;color:#183b72}
 .send{background:#167d48;color:white}
 .sort-direction{background:#e5e5e5;color:#222}
 #status{font-size:14px;color:#555;margin:10px 0 14px}
@@ -67,6 +68,7 @@ td.actions button{margin:0 5px 5px 0}
  .empty{display:block!important;text-align:center}
  .empty::before{display:none}
 }
+
 @media(max-width:380px){
  body{padding:9px}
  tbody td{grid-template-columns:88px minmax(0,1fr);font-size:13px}
@@ -74,38 +76,38 @@ td.actions button{margin:0 5px 5px 0}
  .reload{width:100%}
 }
 
-/* Statistik di bagian atas */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin: 18px 0;
+/* Statistik */
+.stats{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:18px 0;
 }
 
-.stat-card {
-  background: white;
-  border: 1px solid #e5e5e5;
-  border-radius: 12px;
-  padding: 18px;
-  box-shadow: 0 2px 5px #00000008;
+.stat-card{
+  background:white;
+  border:1px solid #e5e5e5;
+  border-radius:12px;
+  padding:18px;
+  box-shadow:0 2px 5px #00000008;
 }
 
-.stat-label {
-  font-size: 13px;
-  color: #666;
-  margin-bottom: 8px;
+.stat-label{
+  font-size:13px;
+  color:#666;
+  margin-bottom:8px;
 }
 
-.stat-number {
-  font-size: 30px;
-  font-weight: bold;
-  color: #222;
+.stat-number{
+  font-size:30px;
+  font-weight:bold;
+  color:#222;
 }
 
-@media(max-width:380px) {
-  .stats { gap: 8px; }
-  .stat-card { padding: 12px; }
-  .stat-number { font-size: 25px; }
+@media(max-width:380px){
+ .stats{gap:8px}
+ .stat-card{padding:12px}
+ .stat-number{font-size:25px}
 }
 </style>
 </head>
@@ -114,9 +116,11 @@ td.actions button{margin:0 5px 5px 0}
 <main>
 
 <h1>Admin Wedding Wishes</h1>
-<p class="hint">Cari nama tamu, urutkan kolom, lalu salin atau kirim pesan WhatsApp.</p>
+<p class="hint">
+Cari nama tamu, urutkan kolom, lalu salin pesan,
+salin link undangan, atau kirim pesan WhatsApp.
+</p>
 
- 
 <div class="stats">
   <div class="stat-card">
     <div class="stat-label">Total Tamu Hadir</div>
@@ -129,14 +133,21 @@ td.actions button{margin:0 5px 5px 0}
   </div>
 </div>
 
- 
 <div class="toolbar">
-  <input id="search" type="search" placeholder="Cari nama tamu..." autocomplete="off">
-  <button class="reload" id="reload">Muat ulang</button>
+  <input
+    id="search"
+    type="search"
+    placeholder="Cari nama tamu..."
+    autocomplete="off"
+  >
+  <button class="reload" id="reload" type="button">
+    Muat ulang
+  </button>
 </div>
 
 <div class="sort-tools">
   <label for="sortBy">Urutkan berdasarkan:</label>
+
   <select id="sortBy">
     <option value="guest_name">Nama</option>
     <option value="attendance">Kehadiran</option>
@@ -145,7 +156,14 @@ td.actions button{margin:0 5px 5px 0}
     <option value="created_at">Dibuat</option>
     <option value="updated_at">Diperbarui</option>
   </select>
-  <button id="sortDirection" class="sort-direction" type="button">A → Z / Lama → Baru</button>
+
+  <button
+    id="sortDirection"
+    class="sort-direction"
+    type="button"
+  >
+    A → Z / Lama → Baru
+  </button>
 </div>
 
 <div id="status">Menghubungkan ke Supabase...</div>
@@ -154,17 +172,50 @@ td.actions button{margin:0 5px 5px 0}
 <table>
 <thead>
 <tr>
-  <th><button data-sort="guest_name">Nama <span class="arrow"></span></button></th>
-  <th><button data-sort="attendance">Kehadiran <span class="arrow"></span></button></th>
-  <th><button data-sort="guest_count">Jumlah tamu <span class="arrow"></span></button></th>
-  <th><button data-sort="message">Ucapan <span class="arrow"></span></button></th>
-  <th><button data-sort="created_at">Dibuat <span class="arrow"></span></button></th>
-  <th><button data-sort="updated_at">Diperbarui <span class="arrow"></span></button></th>
-  <th>Pesan WhatsApp</th>
+  <th>
+    <button data-sort="guest_name" type="button">
+      Nama <span class="arrow"></span>
+    </button>
+  </th>
+
+  <th>
+    <button data-sort="attendance" type="button">
+      Kehadiran <span class="arrow"></span>
+    </button>
+  </th>
+
+  <th>
+    <button data-sort="guest_count" type="button">
+      Jumlah tamu <span class="arrow"></span>
+    </button>
+  </th>
+
+  <th>
+    <button data-sort="message" type="button">
+      Ucapan <span class="arrow"></span>
+    </button>
+  </th>
+
+  <th>
+    <button data-sort="created_at" type="button">
+      Dibuat <span class="arrow"></span>
+    </button>
+  </th>
+
+  <th>
+    <button data-sort="updated_at" type="button">
+      Diperbarui <span class="arrow"></span>
+    </button>
+  </th>
+
+  <th>Aksi</th>
 </tr>
 </thead>
+
 <tbody id="rows">
-<tr><td class="empty" colspan="7">Memuat data...</td></tr>
+<tr>
+  <td class="empty" colspan="7">Memuat data...</td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -172,9 +223,15 @@ td.actions button{margin:0 5px 5px 0}
 </main>
 
 <script>
+// ======================================
 // KONFIGURASI SUPABASE
-  const SUPABASE_URL = "https://pztwbekzaturtnzjxsct.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2jGwL2iKP0_GomDix_HCEw_zmfYsZQM";
+// ======================================
+
+const SUPABASE_URL =
+  "https://pztwbekzaturtnzjxsct.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_2jGwL2iKP0_GomDix_HCEw_zmfYsZQM";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -185,13 +242,18 @@ const rowsEl = document.getElementById("rows");
 const statusEl = document.getElementById("status");
 const searchEl = document.getElementById("search");
 const sortByEl = document.getElementById("sortBy");
-const sortDirectionEl = document.getElementById("sortDirection");
+const sortDirectionEl =
+  document.getElementById("sortDirection");
 
 let wishes = [];
 let sortKey = "guest_name";
 let sortAscending = true;
 
+
+// ======================================
 // FORMAT PESAN WHATSAPP
+// ======================================
+
 function whatsappMessage(row) {
   return `Halo *${row.guest_name || ""}*! 👋
 
@@ -214,15 +276,34 @@ Salam,
 *Tommy & Wini*`;
 }
 
+
+// ======================================
+// LINK UNDANGAN PERSONAL
+// ======================================
+
+function invitationLink(guest) {
+  return "https://www.towinmyheart.my.id/?code=" +
+    encodeURIComponent(guest.guest_key || "");
+}
+
+
+// ======================================
+// FORMAT DATA
+// ======================================
+
 function display(value) {
-  return value === null || value === undefined || value === ""
-    ? "—"
-    : String(value);
+  return value === null ||
+    value === undefined ||
+    value === ""
+      ? "—"
+      : String(value);
 }
 
 function dateText(value) {
   if (!value) return "—";
+
   const d = new Date(value);
+
   return Number.isNaN(d.getTime())
     ? display(value)
     : d.toLocaleString("id-ID");
@@ -230,13 +311,51 @@ function dateText(value) {
 
 function cell(tr, value, cls) {
   const td = document.createElement("td");
+
   if (cls) td.className = cls;
+
   td.textContent = display(value);
   tr.appendChild(td);
+
   return td;
 }
 
-// FUNGSI PEMBANDING UNTUK SORTING
+
+// ======================================
+// SALIN TEKS KE CLIPBOARD
+// ======================================
+
+async function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  // Fallback jika Clipboard API tidak tersedia
+  const textarea = document.createElement("textarea");
+
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+
+  document.body.appendChild(textarea);
+  textarea.select();
+
+  const copied = document.execCommand("copy");
+
+  textarea.remove();
+
+  if (!copied) {
+    throw new Error("Clipboard tidak tersedia");
+  }
+}
+
+
+// ======================================
+// FUNGSI SORTING
+// ======================================
+
 function compareValues(a, b, key) {
   const av = a[key];
   const bv = b[key];
@@ -249,16 +368,25 @@ function compareValues(a, b, key) {
     const an = Number(av);
     const bn = Number(bv);
 
-    if (Number.isFinite(an) && Number.isFinite(bn)) {
+    if (
+      Number.isFinite(an) &&
+      Number.isFinite(bn)
+    ) {
       return an - bn;
     }
   }
 
-  if (key === "created_at" || key === "updated_at") {
+  if (
+    key === "created_at" ||
+    key === "updated_at"
+  ) {
     const at = new Date(av).getTime();
     const bt = new Date(bv).getTime();
 
-    if (Number.isFinite(at) && Number.isFinite(bt)) {
+    if (
+      Number.isFinite(at) &&
+      Number.isFinite(bt)
+    ) {
       return at - bt;
     }
   }
@@ -266,28 +394,44 @@ function compareValues(a, b, key) {
   return String(av).localeCompare(
     String(bv),
     "id",
-    {numeric:true, sensitivity:"base"}
+    {
+      numeric: true,
+      sensitivity: "base"
+    }
   );
 }
 
-// INDIKATOR SORTING
-function updateSortIndicators() {
-  document.querySelectorAll("th button[data-sort]").forEach(btn => {
-    const arrow = btn.querySelector(".arrow");
 
-    arrow.textContent = btn.dataset.sort === sortKey
-      ? (sortAscending ? "▲" : "▼")
-      : "↕";
-  });
+// ======================================
+// INDIKATOR SORTING
+// ======================================
+
+function updateSortIndicators() {
+  document
+    .querySelectorAll("th button[data-sort]")
+    .forEach(btn => {
+
+      const arrow = btn.querySelector(".arrow");
+
+      arrow.textContent =
+        btn.dataset.sort === sortKey
+          ? (sortAscending ? "▲" : "▼")
+          : "↕";
+    });
 
   sortByEl.value = sortKey;
 
-  sortDirectionEl.textContent = sortAscending
-    ? "A → Z / Lama → Baru"
-    : "Z → A / Baru → Lama";
+  sortDirectionEl.textContent =
+    sortAscending
+      ? "A → Z / Lama → Baru"
+      : "Z → A / Baru → Lama";
 }
 
+
+// ======================================
 // KLIK JUDUL KOLOM
+// ======================================
+
 function setSort(key) {
   if (sortKey === key) {
     sortAscending = !sortAscending;
@@ -300,13 +444,18 @@ function setSort(key) {
   render();
 }
 
- 
+
+// ======================================
+// STATISTIK
+// ======================================
 
 function updateStatistics() {
-  // Sudah RSVP jika message tidak kosong/spasi
-  // dan created_at berbeda dari updated_at
+
+  // RSVP berdasarkan pesan terisi dan tanggal berbeda
   const sudahRsvp = wishes.filter(row => {
-    const messageTerisi = String(row.message || "").trim() !== "";
+
+    const messageTerisi =
+      String(row.message || "").trim() !== "";
 
     const tanggalBerbeda =
       row.created_at !== row.updated_at;
@@ -314,14 +463,21 @@ function updateStatistics() {
     return messageTerisi && tanggalBerbeda;
   }).length;
 
+
   // Total orang yang menyatakan hadir
   const totalHadir = wishes
     .filter(row =>
-      String(row.attendance || "").trim().toLowerCase() === "hadir"
+      String(row.attendance || "")
+        .trim()
+        .toLowerCase() === "hadir"
     )
     .reduce((total, row) => {
-      return total + (Number(row.guest_count) || 0);
+
+      return total +
+        (Number(row.guest_count) || 0);
+
     }, 0);
+
 
   document.getElementById("totalHadir").textContent =
     totalHadir.toLocaleString("id-ID");
@@ -330,28 +486,36 @@ function updateStatistics() {
     sudahRsvp.toLocaleString("id-ID");
 }
 
+
+// ======================================
 // TAMPILKAN DATA
+// ======================================
+
 function render() {
- updateStatistics();
+
+  updateStatistics();
+
   const term = searchEl.value
     .trim()
     .toLocaleLowerCase("id");
 
   const filtered = wishes
-    .filter(r =>
-      String(r.guest_name || "")
+    .filter(row =>
+      String(row.guest_name || "")
         .toLocaleLowerCase("id")
         .includes(term)
     )
     .slice()
-    .sort((a,b) =>
-      compareValues(a,b,sortKey) *
+    .sort((a, b) =>
+      compareValues(a, b, sortKey) *
       (sortAscending ? 1 : -1)
     );
 
   rowsEl.replaceChildren();
 
+
   if (!filtered.length) {
+
     const tr = document.createElement("tr");
     const td = document.createElement("td");
 
@@ -361,30 +525,40 @@ function render() {
 
     tr.appendChild(td);
     rowsEl.appendChild(tr);
+
   } else {
+
     filtered.forEach(row => {
+
       const tr = document.createElement("tr");
 
-      cell(tr,row.guest_name);
-      cell(tr,row.attendance);
-      cell(tr,row.guest_count);
-      cell(tr,row.message,"message");
-      cell(tr,dateText(row.created_at));
-      cell(tr,dateText(row.updated_at));
+      cell(tr, row.guest_name);
+      cell(tr, row.attendance);
+      cell(tr, row.guest_count);
+      cell(tr, row.message, "message");
+      cell(tr, dateText(row.created_at));
+      cell(tr, dateText(row.updated_at));
+
 
       const actions = document.createElement("td");
       actions.className = "actions";
 
-      // TOMBOL COPY
+
+      // ==================================
+      // TOMBOL COPY PESAN WHATSAPP
+      // ==================================
+
       const copy = document.createElement("button");
+
       copy.className = "copy";
+      copy.type = "button";
       copy.textContent = "Copy pesan";
 
       copy.addEventListener("click", async () => {
+
         try {
-          await navigator.clipboard.writeText(
-            whatsappMessage(row)
-          );
+
+          await copyText(whatsappMessage(row));
 
           copy.textContent = "Tersalin ✓";
 
@@ -392,30 +566,79 @@ function render() {
             copy.textContent = "Copy pesan";
           }, 1400);
 
-        } catch {
-          alert("Gagal menyalin. Coba gunakan browser yang mengizinkan akses clipboard.");
+        } catch (error) {
+
+          console.error(error);
+
+          alert(
+            "Gagal menyalin pesan. Coba salin melalui browser lain."
+          );
         }
       });
 
+
+      // ==================================
+      // TOMBOL COPY LINK ONLY
+      // ==================================
+
+      const copyLink = document.createElement("button");
+
+      copyLink.className = "copy-link";
+      copyLink.type = "button";
+      copyLink.textContent = "Copy Link Only";
+
+      copyLink.addEventListener("click", async () => {
+
+        try {
+
+          await copyText(invitationLink(row));
+
+          copyLink.textContent = "Link Tersalin ✓";
+
+          setTimeout(() => {
+            copyLink.textContent = "Copy Link Only";
+          }, 1400);
+
+        } catch (error) {
+
+          console.error(error);
+
+          alert("Gagal menyalin link undangan.");
+        }
+      });
+
+
+      // ==================================
       // TOMBOL KIRIM WHATSAPP
+      // ==================================
+
       const send = document.createElement("button");
+
       send.className = "send";
+      send.type = "button";
       send.textContent = "Kirim WA";
 
       send.addEventListener("click", () => {
+
         window.open(
           "https://wa.me/?text=" +
           encodeURIComponent(whatsappMessage(row)),
           "_blank",
           "noopener"
         );
+
       });
 
-      actions.append(copy,send);
+
+      // MASUKKAN SEMUA TOMBOL
+      actions.append(copy, copyLink, send);
+
       tr.appendChild(actions);
       rowsEl.appendChild(tr);
+
     });
   }
+
 
   statusEl.textContent =
     `${filtered.length} dari ${wishes.length} data`;
@@ -423,20 +646,34 @@ function render() {
   updateSortIndicators();
 }
 
+
+// ======================================
 // AMBIL DATA DARI SUPABASE
+// ======================================
+
 async function loadWishes() {
-  statusEl.textContent = "Memuat data dari Supabase...";
+
+  statusEl.textContent =
+    "Memuat data dari Supabase...";
 
   rowsEl.innerHTML =
     '<tr><td class="empty" colspan="7">Memuat data...</td></tr>';
 
+
   const { data, error } = await db
     .from("wedding_wishes")
-    .select("guest_name, guest_key, attendance, guest_count, message, created_at, updated_at")
-    .order("guest_name", { ascending: true });
+    .select(
+      "guest_name, guest_key, attendance, guest_count, message, created_at, updated_at"
+    )
+    .order("guest_name", {
+      ascending: true
+    });
+
 
   if (error) {
+
     console.error(error);
+
     wishes = [];
 
     statusEl.textContent =
@@ -445,56 +682,83 @@ async function loadWishes() {
     rowsEl.innerHTML =
       '<tr><td class="empty" colspan="7">Periksa konfigurasi Supabase dan aturan RLS.</td></tr>';
 
+    updateStatistics();
+
     return;
   }
 
+
   wishes = data || [];
+
   render();
 }
 
+
+// ======================================
 // EVENT PENCARIAN
+// ======================================
+
 searchEl.addEventListener("input", render);
 
+
+// ======================================
 // EVENT MUAT ULANG
-document.getElementById("reload")
+// ======================================
+
+document
+  .getElementById("reload")
   .addEventListener("click", loadWishes);
 
+
+// ======================================
 // EVENT DROPDOWN SORTING
+// ======================================
+
 sortByEl.addEventListener("change", () => {
+
   sortKey = sortByEl.value;
   sortAscending = true;
+
   render();
+
 });
 
+
+// ======================================
 // EVENT BALIK URUTAN
+// ======================================
+
 sortDirectionEl.addEventListener("click", () => {
+
   sortAscending = !sortAscending;
+
   render();
+
 });
 
+
+// ======================================
 // EVENT KLIK JUDUL KOLOM
-document.querySelectorAll("th button[data-sort]")
+// ======================================
+
+document
+  .querySelectorAll("th button[data-sort]")
   .forEach(btn => {
+
     btn.addEventListener("click", () => {
       setSort(btn.dataset.sort);
     });
+
   });
 
-// CEK KONFIGURASI DAN MULAI
-if (
-  SUPABASE_URL === "ISI_SUPABASE_URL" ||
-  SUPABASE_PUBLISHABLE_KEY === "ISI_SUPABASE_PUBLISHABLE_KEY"
-) {
-  statusEl.textContent =
-    "Isi SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY terlebih dahulu.";
 
-  rowsEl.innerHTML =
-    '<tr><td class="empty" colspan="7">Menunggu konfigurasi Supabase.</td></tr>';
+// ======================================
+// MULAI
+// ======================================
 
-} else {
-  updateSortIndicators();
-  loadWishes();
-}
+updateSortIndicators();
+loadWishes();
+
 </script>
 
 </body>
